@@ -1,0 +1,159 @@
+// =============================================================================
+// TUT South Campus — Open Lab System
+// Prisma schema (PostgreSQL via Neon DB)
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// Enums
+// -----------------------------------------------------------------------------
+
+enum UserRole {
+  STUDENT
+  LAB_TUTOR
+  LAB_TECHNICIAN
+  ADMIN
+}
+
+enum SessionStatus {
+  ACTIVE
+  CLOSED
+}
+
+enum EquipmentReportStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+// -----------------------------------------------------------------------------
+// Users
+// -----------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  role          UserRole
+  studentNumber String?   @unique
+  staffNumber   String?   @unique
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  labSessions   LabSession[]
+  reportsFiled  EquipmentReport[] @relation("Reporter")
+  reportsAssigned EquipmentReport[] @relation("Assignee")
+
+  @@index([role])
+}
+
+// -----------------------------------------------------------------------------
+// Labs (3 fixed labs for South Campus)
+// -----------------------------------------------------------------------------
+
+model Lab {
+  id          String   @id @default(cuid())
+  code        String   @unique         // e.g. "110-120"
+  name        String                   // e.g. "Computer Sciences Lab"
+  building    String?                  // e.g. "Building 10"
+  capacity    Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sessions    LabSession[]
+  classes     ClassSchedule[]
+  reports     EquipmentReport[]
+}
+
+// -----------------------------------------------------------------------------
+// Class Schedules (block lab availability during operating hours)
+// -----------------------------------------------------------------------------
+
+model ClassSchedule {
+  id        String    @id @default(cuid())
+  labId     String
+  lab       Lab       @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  moduleCode String   // e.g. "COS101"
+  moduleName String
+  lecturer   String
+  dayOfWeek  DayOfWeek
+  startTime  DateTime @db.Time        // store as time-of-day
+  endTime    DateTime @db.Time
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([labId, dayOfWeek])
+}
+
+// -----------------------------------------------------------------------------
+// Lab Sessions (Tutor sign-in / sign-out)
+// -----------------------------------------------------------------------------
+
+model LabSession {
+  id         String        @id @default(cuid())
+  labId      String
+  lab        Lab           @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  tutorId    String
+  tutor      User          @relation(fields: [tutorId], references: [id])
+
+  signInAt   DateTime      @default(now())
+  signOutAt  DateTime?
+  status     SessionStatus @default(ACTIVE)
+  notes      String?
+
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([labId, status])
+  @@index([tutorId, status])
+}
+
+// -----------------------------------------------------------------------------
+// Equipment Reports (broken / faulty equipment)
+// -----------------------------------------------------------------------------
+
+model EquipmentReport {
+  id          String                @id @default(cuid())
+  labId       String
+  lab         Lab                   @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  reporterId  String
+  reporter    User                  @relation("Reporter", fields: [reporterId], references: [id])
+
+  assigneeId  String?
+  assignee    User?                 @relation("Assignee", fields: [assigneeId], references: [id])
+
+  assetTag    String                // e.g. "PC-110-12"
+  description String
+  status      EquipmentReportStatus @default(OPEN)
+  resolvedAt  DateTime?
+
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+
+  @@index([labId, status])
+  @@index([status])
+}

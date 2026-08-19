@@ -1,0 +1,146 @@
+# =============================================================================
+# TUT South Campus Open Lab System — Root .gitignore
+# Covers: Node.js, Next.js (App Router), Prisma, Express, Monorepo
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. Environment & Secrets  (NEVER commit — protects Neon DB URL, JWT secrets)
+# -----------------------------------------------------------------------------
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.test
+.env*.local
+!.env.example
+backend/.env
+frontend/.env
+frontend/.env.local
+backend/.env.local
+apps/*/.env
+apps/*/.env.local
+
+# -----------------------------------------------------------------------------
+# 2. Node.js dependencies
+# -----------------------------------------------------------------------------
+node_modules/
+**/node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# -----------------------------------------------------------------------------
+# 3. Next.js (App Router) build output
+# -----------------------------------------------------------------------------
+.next/
+out/
+next-env.d.ts
+build/
+dist/
+**/.next/
+**/out/
+**/build/
+**/dist/
+
+# -----------------------------------------------------------------------------
+# 4. Prisma
+# -----------------------------------------------------------------------------
+# Keep `prisma/schema.prisma` and `prisma/migrations/` tracked.
+# Gitignore the generated client and any local SQLite/dev DB dumps.
+backend/prisma/*.db
+backend/prisma/*.db-journal
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+apps/backend/prisma/*.db
+apps/backend/prisma/*.db-journal
+backend/src/generated/prisma/
+frontend/src/generated/prisma/
+apps/*/src/generated/prisma/
+
+# -----------------------------------------------------------------------------
+# 5. Production / runtime logs
+# -----------------------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+backend/logs/
+frontend/logs/
+
+# -----------------------------------------------------------------------------
+# 6. Testing & coverage
+# -----------------------------------------------------------------------------
+coverage/
+.nyc_output/
+*.lcov
+junit.xml
+test-results/
+playwright-report/
+playwright/.cache/
+
+# -----------------------------------------------------------------------------
+# 7. TypeScript build info
+# -----------------------------------------------------------------------------
+*.tsbuildinfo
+next-env.d.ts
+**/*.tsbuildinfo
+
+# -----------------------------------------------------------------------------
+# 8. IDE & Editor configs (local only)
+# -----------------------------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+*.sublime-project
+*.sublime-workspace
+
+# -----------------------------------------------------------------------------
+# 9. OS files
+# -----------------------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# -----------------------------------------------------------------------------
+# 10. Vercel / Render deployment artifacts
+# -----------------------------------------------------------------------------
+.vercel/
+.turbo/
+.render/
+
+# -----------------------------------------------------------------------------
+# 11. Monorepo tool caches (yarn berry, pnpm, turbo, nx, lerna)
+# -----------------------------------------------------------------------------
+.yarn/cache
+.yarn/build-state.yml
+.yarn/unplugged
+.pnpm-store/
+.turbo
+.nx/cache
+.nx/workspace-data
+
+# -----------------------------------------------------------------------------
+# 12. Misc
+# -----------------------------------------------------------------------------
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+*.tgz
+*.tar.gz
+tmp/
+temp/
+.env.bak
